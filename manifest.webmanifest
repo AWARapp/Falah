@@ -1,1 +1,1 @@
-{"name": "فَلاح", "short_name": "فَلاح", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f7f6f1", "theme_color": "#36583c", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{"name": "فَلاح", "short_name": "فَلاح", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f5f2eb", "theme_color": "#2f5a38", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}

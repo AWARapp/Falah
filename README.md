@@ -1,20 +1,20 @@
-# فَلاح (Falah) v2.3 Botanical
-Bilingual Arabic/English offline-first PWA for plant care, watering/feeding reminders, plant encyclopedia, and Gemini-assisted plant identification.
+# فَلاح (Falah) v2.4 — Web PWA + Android APK
 
-## Changes
-- Renamed application to **فَلاح (Falah)**.
-- Ivory and forest green Botanical UI; Thmanyah font CDN preview with fallback.
-- Fixed English button dimensions with explicit flex sizing.
-- Updated service worker cache to `falah-v23`.
-- Today, Garden, Identify, 18-entry encyclopedia, settings and backup retained.
-- Compatible with localStorage `gc_state`; imports older `gc_plants` if no garden data.
+تطبيق عربي/إنجليزي للعناية بالنباتات، إدارة الحديقة، جدول الري والتسميد، الموسوعة، والتعرف على النباتات بمساعدة Gemini.
 
-## Important
-- Thmanyah is loaded from an external CDN: font appearance is not guaranteed offline. Respect the font license.
-- Gemini direct-browser BYOK is experimental and unsafe for production. Never use an unrestricted valuable key. Use Firebase AI Logic or backend for production.
-- Offline identify is demo only; Gemini identification is not proof of edibility.
-- Encyclopedia safety and propagation fields are not professionally verified. No push notifications or native APK/IPA.
-- Back up local data before clearing browser site data.
+## 1. تشغيل التطبيق كموقع (GitHub Pages)
+1. ارفع جميع الملفات الموجودة في هذا المجلد إلى الجذر الرئيسي (root) لمستودعك على GitHub.
+2. افتح `Settings` ← `Pages` داخل المستودع.
+3. اختر الفرع `main` والمجلد `/ (root)` ثم اضغط `Save`.
 
-## Deploy
-Extract and upload all files to the root of your GitHub repository, commit, and enable GitHub Pages from the repository branch root.
+## 2. استخراج ملف APK تلقائياً عبر GitHub Actions
+تم تضمين ملف `.github/workflows/build-apk.yml` الذي يقوم تلقائياً ببناء ملف **APK** باستخدام **Capacitor** عند كل `push` على فرع `main`.
+
+للحصول على ملف APK بعد رفع المشروع:
+1. افتح تبويب **Actions** في أعلى مستودع GitHub.
+2. اختر آخر عملية تشغيل باسم **Build Android APK**.
+3. انتظر حتى تظهر علامة الصح الخضراء (تستغرق عادةً 2–4 دقائق).
+4. انزل إلى قسم **Artifacts** واضغط على **`falah-debug-apk`** لتحميل ملف `app-debug.apk`.
+5. انقل الملف إلى هاتفك الأندرويد وثبّته مباشرة.
+
+> يمكنك أيضاً تشغيل البناء يدوياً في أي وقت من تبويب Actions عبر الضغط على **Run workflow**.

@@ -1,1 +1,220 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#36583c"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>فَلاح — Falah</title></head><body><div class="app"><header><div><b>🌿 فَلاح <small>v2.3 Botanical</small></b><h1 id="hero">حديقتي</h1><p id="subtitle">مساعدك الزراعي</p></div><button id="lang" type="button">English</button></header><nav id="nav"><button data-page="today">اليوم</button><button data-page="garden">حديقتي</button><button data-page="identify">التعرف</button><button data-page="encyclopedia">الموسوعة</button><button data-page="settings">الإعدادات</button></nav><main><section class="page" id="today"><h2 data-t="today">اليوم</h2><div class="cards" id="summary"></div><div class="week" id="week"></div><h3 data-t="tasks">المهام</h3><div id="tasks"></div><p class="hint" data-t="tip">افحص رطوبة التربة قبل الري</p><button id="undo" data-t="undo">تراجع عن آخر إجراء</button></section><section class="page hidden" id="garden"><h2 data-t="garden">حديقتي</h2><input id="gardenSearch" data-ph="search" placeholder="بحث"><button id="custom" data-t="custom">إضافة نبتة مخصصة</button><div class="cards" id="gardenList"></div><h3 data-t="timeline">سجل العناية</h3><div id="timeline"></div></section><section class="page hidden" id="identify"><h2 data-t="identify">التعرف</h2><p class="hint" data-t="demo">المعاينة المحلية تجريبية وليست تحليلًا للصورة.</p><input type="file" id="photo" accept="image/*" capture="environment" aria-label="Plant photo"><img id="preview" class="preview hidden" alt="Selected plant"><select id="demoSpecies" aria-label="Demo species"></select><button id="demoRun" data-t="demoRun">معاينة محلية</button><button id="liveRun" data-t="liveRun">تعرف Gemini التجريبي</button><p id="aiStatus" role="status"></p><div id="result"></div><h3 data-t="history">سجل التعرف</h3><div id="idHistory"></div></section><section class="page hidden" id="encyclopedia"><h2 data-t="encyclopedia">الموسوعة</h2><input id="encySearch" data-ph="search" placeholder="بحث"><div class="cards" id="encyList"></div><div id="detail"></div></section><section class="page hidden" id="settings"><h2 data-t="settings">الإعدادات</h2><label data-t="theme">المظهر</label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select><label data-t="reminder">وقت التذكير</label><input type="time" id="reminder"><p class="hint" data-t="reminderNote">الوقت محفوظ، لا توجد إشعارات خلفية.</p><label>Gemini API Key (prototype)</label><input type="password" id="apiKey" autocomplete="off"><button id="saveKey" data-t="saveKey">حفظ المفتاح</button><button id="removeKey" data-t="removeKey">حذف المفتاح</button><p class="warning" data-t="keyWarning">مفتاح المتصفح غير آمن للإنتاج. استخدم مفتاح اختبار محدودًا فقط.</p><p id="settingsStats"></p><button id="export" data-t="export">تصدير نسخة احتياطية</button><label data-t="restore">استعادة نسخة</label><input type="file" id="import" accept="application/json"><button id="clear" data-t="clear">مسح البيانات</button></section></main><footer data-t="safety">لا تتناول نباتًا اعتمادًا على التعرف بالصور وحده.</footer></div><script src="app.js" defer></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#2f5a38">
+  <title>فَلاح — Falah</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+  <div class="app">
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="brand-row">
+          <span class="brand-badge">🌿 فَلاح</span>
+          <span class="brand-tag">Falah • Care &amp; Garden</span>
+        </div>
+        <div class="weather-pill" id="weatherPill">☀️ 24°C • عمّان</div>
+      </div>
+      <div class="header-actions">
+        <button id="lang" type="button" class="pill-btn">English</button>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <!-- TAB 1: CARE / TODAY -->
+      <section class="page" id="care">
+        <div class="section-head">
+          <div>
+            <h1 id="hero" data-t="care">العناية</h1>
+            <p class="subtitle" id="subtitle" data-t="careSub">مهام الري والتسميد والمتابعة اليومية</p>
+          </div>
+          <button id="quickAddCustom" type="button" class="icon-circle-btn" title="إضافة نبتة">+</button>
+        </div>
+
+        <div class="stat-strip" id="summary"></div>
+
+        <div class="calendar-strip">
+          <div class="cal-top">
+            <span id="calMonthLabel" class="cal-month"></span>
+            <span class="cal-hint" data-t="tapDay">الأسبوع الحالي</span>
+          </div>
+          <div class="week" id="week"></div>
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" data-filter="all" data-t="allTasks">الكل</button>
+          <button type="button" class="filter-pill" data-filter="due" data-t="due">مستحقة الآن</button>
+          <button type="button" class="filter-pill" data-filter="upcoming" data-t="upcoming">القادمة</button>
+        </div>
+
+        <div id="tasks" class="tasks-stack"></div>
+
+        <div class="garden-mini-card">
+          <div class="row-between">
+            <div>
+              <h3 data-t="myGarden">حديقتي</h3>
+              <p class="muted-sm" data-t="miniGardenSub">نباتاتك المضافة حالياً</p>
+            </div>
+            <button type="button" class="link-btn" id="goGardenBtn" data-t="goGarden">إدارة الحديقة</button>
+          </div>
+          <div class="avatar-row" id="gardenAvatars"></div>
+        </div>
+
+        <div class="bottom-utility-row">
+          <p class="tip-banner" data-t="tip">نصيحة اليوم: افحص رطوبة التربة قبل الري.</p>
+          <button id="undo" type="button" class="ghost-btn" data-t="undo">تراجع عن آخر إجراء</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: MY GARDEN -->
+      <section class="page hidden" id="garden">
+        <div class="section-head">
+          <div>
+            <h1 data-t="myGarden">حديقتي</h1>
+            <p class="subtitle" data-t="gardenSub">إدارة نباتاتك، المواعيد، وسجل العناية</p>
+          </div>
+          <button id="custom" type="button" class="primary-btn" data-t="custom">+ نبتة مخصصة</button>
+        </div>
+
+        <div class="segmented-tabs" id="gardenTabs">
+          <button type="button" class="seg-btn active" data-gtab="plants" data-t="plantsTab">النباتات</button>
+          <button type="button" class="seg-btn" data-gtab="schedule" data-t="scheduleTab">المواعيد</button>
+          <button type="button" class="seg-btn" data-gtab="timeline" data-t="timeline">سجل العناية</button>
+        </div>
+
+        <div id="gardenPlantsView">
+          <div class="search-box">
+            <span class="search-ico">🔍</span>
+            <input id="gardenSearch" data-ph="search" placeholder="بحث في حديقتي...">
+          </div>
+          <div class="garden-grid" id="gardenList"></div>
+        </div>
+
+        <div id="gardenScheduleView" class="hidden">
+          <div id="gardenScheduleList" class="tasks-stack"></div>
+        </div>
+
+        <div id="gardenTimelineView" class="hidden">
+          <div id="timeline" class="timeline-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: IDENTIFY -->
+      <section class="page hidden" id="identify">
+        <div class="section-head">
+          <div>
+            <h1 data-t="identify">التعرف</h1>
+            <p class="subtitle" data-t="demo">المعاينة المحلية تجريبية وليست تحليلاً حقيقياً للصورة.</p>
+          </div>
+        </div>
+
+        <div class="scanner-card">
+          <label for="photo" class="scanner-dropzone">
+            <span class="scanner-frame">📷</span>
+            <strong data-t="pickPhoto">اختر صورة للنبتة أو التقطها</strong>
+            <span class="muted-sm" data-t="photoHint">يدعم الكاميرا أو المعرض المحلي</span>
+          </label>
+          <input type="file" id="photo" accept="image/*" capture="environment" class="sr-only">
+          <img id="preview" class="preview hidden" alt="Selected plant">
+        </div>
+
+        <div class="identify-controls">
+          <div class="demo-row">
+            <select id="demoSpecies" aria-label="Demo species"></select>
+            <button id="demoRun" type="button" class="soft-btn" data-t="demoRun">معاينة محلية</button>
+          </div>
+          <button id="liveRun" type="button" class="primary-btn full-w" data-t="liveRun">التعرف الحي (Gemini)</button>
+        </div>
+
+        <p id="aiStatus" role="status" class="status-note"></p>
+        <div id="result"></div>
+
+        <div class="subblock">
+          <h3 data-t="history">سجل التعرف</h3>
+          <div id="idHistory" class="timeline-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ENCYCLOPEDIA / EXPLORE -->
+      <section class="page hidden" id="encyclopedia">
+        <div class="section-head">
+          <div>
+            <h1 data-t="encyclopedia">الموسوعة</h1>
+            <p class="subtitle" data-t="encySub">دليل النباتات واحتياجات الري والتسميد</p>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input id="encySearch" data-ph="search" placeholder="بحث عن نبتة...">
+        </div>
+
+        <div class="chips-row" id="encyQuickChips"></div>
+        <div id="detail"></div>
+        <div class="library-list" id="encyList"></div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section class="page hidden" id="settings">
+        <div class="section-head">
+          <div>
+            <h1 data-t="settings">الإعدادات</h1>
+            <p class="subtitle" id="settingsStats"></p>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <label data-t="theme">المظهر</label>
+          <select id="theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="auto">Auto</option>
+          </select>
+
+          <label data-t="reminder">وقت التذكير</label>
+          <input type="time" id="reminder">
+          <p class="hint" data-t="reminderNote">الوقت محفوظ، ولا توجد إشعارات خلفية.</p>
+        </div>
+
+        <div class="settings-card">
+          <label>Gemini API Key</label>
+          <input type="password" id="apiKey" autocomplete="off" placeholder="AIza...">
+          <div class="action-row">
+            <button id="saveKey" type="button" class="primary-btn" data-t="saveKey">حفظ المفتاح</button>
+            <button id="removeKey" type="button" class="danger-btn" data-t="removeKey">حذف المفتاح</button>
+          </div>
+          <p class="warning" data-t="keyWarning">مفتاح المتصفح ليس آمنًا للإنتاج. استخدم مفتاح اختبار محدودًا فقط.</p>
+        </div>
+
+        <div class="settings-card">
+          <h3 data-t="backupTitle">النسخ الاحتياطي والبيانات</h3>
+          <div class="action-row">
+            <button id="export" type="button" class="soft-btn" data-t="export">تصدير نسخة احتياطية</button>
+            <label class="file-pill">
+              <span data-t="restore">استعادة نسخة</span>
+              <input type="file" id="import" accept="application/json" class="sr-only">
+            </label>
+          </div>
+          <button id="clear" type="button" class="danger-btn full-w" data-t="clear">مسح البيانات</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer" data-t="safety">لا تتناول نباتًا اعتمادًا على التعرف بالصور وحده.</footer>
+
+    <nav id="nav" class="bottom-nav" aria-label="Primary navigation">
+      <button data-page="care" class="active"><span class="nav-ico">🌱</span><span class="nav-txt">العناية</span></button>
+      <button data-page="garden"><span class="nav-ico">🪴</span><span class="nav-txt">حديقتي</span></button>
+      <button data-page="identify"><span class="nav-ico">📷</span><span class="nav-txt">التعرف</span></button>
+      <button data-page="encyclopedia"><span class="nav-ico">📖</span><span class="nav-txt">الموسوعة</span></button>
+      <button data-page="settings"><span class="nav-ico">⚙️</span><span class="nav-txt">الإعدادات</span></button>
+    </nav>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
